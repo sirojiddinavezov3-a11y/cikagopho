@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CIKAGO PHOTO - Rasmiy Web App</title>
+    <!-- Tailwind CSS va FontAwesome ikonkalari -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                    colors: {
+                        cikago: {
+                            dark: '#0B0F17',
+                            card: '#151C2C',
+                            border: '#222E45',
+                            accent: '#3B82F6',
+                            gold: '#F59E0B',
+                            success: '#10B981'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070A0F;
+            color: #F1F5F9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .screen-transition {
+            animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen items-start select-none">
+
+    <!-- Ilova Konteyneri -->
+    <div id="app" class="w-full max-w-md bg-cikago-dark min-h-screen flex flex-col justify-between relative shadow-2xl border-x border-cikago-border/40">
+        
+        <!-- YUQORI NAVIGATSIYA PANELi -->
+        <header class="flex items-center justify-between px-5 py-4 border-b border-cikago-border/50 bg-cikago-dark/90 backdrop-blur-lg sticky top-0 z-50">
+            <div class="flex items-center space-x-3">
+                <button id="global-back-btn" onclick="navigateToProfile()" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-cikago-border/40 transition hidden">
+                    <i class="fa-solid fa-chevron-left text-lg"></i>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-extrabold text-white shadow-md">C</div>
+                    <span class="font-extrabold text-lg tracking-tight text-white">CIKAGO <span class="text-cikago-accent">PHOTO</span></span>
+                </div>
+            </div>
+            <div>
+                <span class="text-[11px] bg-cikago-card border border-cikago-border text-slate-300 font-medium px-3 py-1 rounded-full flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-cikago-success animate-pulse"></span> Server Active
+                </span>
+            </div>
+        </header>
+
+        <!-- ASOSIY EKRANLAR KONTEYNERI -->
+        <main class="flex-1 px-4 py-5 overflow-y-auto mb-20 z-10 space-y-5">
+
+            <!-- 1. PROFIL EKRANI -->
+            <div id="screen-profile" class="screen-transition space-y-4">
+                <!-- Diqqat Ogohlantirish -->
+                <div class="bg-amber-950/20 border border-amber-500/20 rounded-2xl p-4 flex items-start space-x-3 text-amber-200">
+                    <i class="fa-solid fa-circle-exclamation text-lg text-amber-500 mt-0.5 shrink-0"></i>
+                    <div class="space-y-1 text-xs">
+                        <h4 class="font-bold text-amber-400 uppercase tracking-wider">Tizim Ma'lumoti</h4>
+                        <p class="leading-relaxed text-slate-300">Navbatdagi suratlaringizni sotuvga qo'yishdan oldin balansdagi mablag'ni chiqarib olishingiz tavsiya etiladi.</p>
+                    </div>
+                </div>
+
+                <!-- Navbat va To'lov Holati (Agar ariza berilgan bo'lsa ko'rinadi) -->
+                <div id="queue-status-card" class="bg-gradient-to-br from-cikago-card to-slate-900 border border-cikago-success/30 rounded-3xl p-5 shadow-xl hidden">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-cikago-success text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-notch animate-spin"></i> Tranzaksiya Jarayonda
+                        </span>
+                    </div>
+                    <div class="space-y-2.5 text-sm border-t border-cikago-border/40 pt-3">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400 text-xs">Chiqarilayotgan mablag':</span>
+                            <span class="text-white font-bold" id="lbl-queue-amount">0 UZS</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400 text-xs">Sizning navbatingiz:</span>
+                            <span class="text-xl font-black text-cikago-accent" id="lbl-queue-number">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Foydalanuvchi Profili Info -->
+                <div class="bg-cikago-card border border-cikago-border rounded-3xl p-5">
+                    <div class="flex items-center space-x-4 mb-4 border-b border-cikago-border/40 pb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-slate-800 to-slate-700 flex items-center justify-center text-white border border-slate-600">
+                            <i class="fa-solid fa-user-gear text-2xl text-slate-300"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-white" id="user-display-name">Yuklanmoqda...</h3>
+                            <p class="text-slate-500 text-xs" id="user-display-id">ID: --</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-slate-500 text-[10px] block uppercase tracking-wider">Hisob Holati</span>
+                            <span class="text-cikago-success text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-shield-check"></i> Verified</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 text-[10px] block uppercase tracking-wider">Sotilgan Rasmlar</span>
+                            <span class="text-slate-200 text-xs font-bold" id="lbl-sold-count">0 ta</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Balans Card -->
+                <div class="bg-gradient-to-br from-cikago-card to-[#121824] border border-cikago-border rounded-3xl p-6 relative overflow-hidden">
+                    <div class="absolute right-[-10px] bottom-[-10px] text-cikago-border/20 text-7xl"><i class="fa-solid fa-wallet"></i></div>
+                    <span class="text-slate-400 text-xs tracking-wider uppercase">Joriy Balans</span>
+                    <div class="text-3xl font-black text-white mt-1.5 tracking-tight" id="lbl-balance-amount">0 UZS</div>
+                </div>
+
+                <!-- Sotishni boshlash tugmasi -->
+                <button onclick="switchScreen('screen-upload')" class="w-full bg-cikago-accent hover:bg-blue-600 text-white font-bold py-4.5 px-6 rounded-2xl shadow-lg shadow-blue-500/10 flex items-center justify-center space-x-3 transition active:scale-[0.99] mt-2">
+                    <i class="fa-solid fa-images text-lg"></i>
+                    <span>Foto Yuklash va Sotish</span>
+                </button>
+            </div>
+
+            <!-- 2. RASM YUKLASH EKRANI -->
+            <div id="screen-upload" class="screen-transition space-y-5 hidden">
+                <div class="text-center space-y-1">
+                    <h2 class="text-xl font-extrabold text-white">Fotogalereya</h2>
+                    <p class="text-cikago-accent font-bold text-xs" id="lbl-upload-counter">Tanlangan suratlar: 0 / 10</p>
+                </div>
+                
+                <input type="file" id="file-selector" multiple accept="image/*" class="hidden" onchange="processSelectedFiles(event)">
+                
+                <div id="drop-zone" onclick="document.getElementById('file-selector').click()" class="border-2 border-dashed border-cikago-border hover:border-cikago-accent bg-cikago-card/30 rounded-3xl p-8 flex flex-col items-center justify-center cursor-pointer min-h-[220px] transition">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-500/5 text-cikago-accent flex items-center justify-center mb-3 border border-cikago-border/60">
+                        <i class="fa-solid fa-arrow-up-from-bracket text-xl"></i>
+                    </div>
+                    <p class="text-slate-300 text-xs text-center font-medium">Smartfon xotirasidan rasmlarni tanlang <br><span class="text-slate-500 text-[11px]">(Maksimal 10 dona)</span></p>
+                    
+                    <!-- Rasmlar Preview paneli -->
+                    <div id="preview-grid" class="grid grid-cols-4 gap-2 mt-5 w-full hidden" onclick="event.stopPropagation();"></div>
+                </div>
+
+                <button id="btn-submit-to-ai" disabled onclick="triggerAiModeration()" class="w-full bg-slate-800 text-slate-500 font-bold py-4 px-6 rounded-2xl cursor-not-allowed transition">
+                    Sun'iy Intellekt Tahliliga Yuborish
+                </button>
+            </div>
+
+            <!-- 3. AI MODERATSIYA SIMULYATSIYASI -->
+            <div id="screen-moderation" class="screen-transition flex flex-col items-center justify-center py-14 space-y-6 hidden">
+                <div class="relative w-32 h-32 flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-full border-4 border-cikago-border"></div>
+                    <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-cikago-accent animate-spin"></div>
+                    <i class="fa-solid fa-wand-magic-sparkles text-3xl text-cikago-accent animate-pulse"></i>
+                </div>
+                <div class="text-center space-y-1.5">
+                    <h2 class="text-lg font-bold text-white">AI Neyrotarmoq Tahlili...</h2>
+                    <p class="text-slate-500 text-xs px-6">Metama'lumotlar, aniqlik darajasi va mualliflik huquqlari tekshirilmoqda</p>
+                </div>
+            </div>
+
+            <!-- 4. XARIDOR QIDIRISH SIMULYATSIYASI -->
+            <div id="screen-buyer-search" class="screen-transition flex flex-col items-center justify-center py-14 space-y-6 hidden">
+                <div class="flex space-x-2 py-4">
+                    <div class="w-4 h-4 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-4 h-4 bg-indigo-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                    <div class="w-4 h-4 bg-purple-500 rounded-full animate-bounce" style="animation-delay: 0.3s"></div>
+                </div>
+                <div class="text-center space-y-1">
+                    <h2 class="text-lg font-bold text-white">Xalqaro Shartnomalar Qidirilmoqda...</h2>
+                    <p class="text-slate-500 text-xs">Yevropa fotobirjalari orqali xaridor agentlar takliflari tekshirilmoqda</p>
+                </div>
+            </div>
+
+            <!-- 5. TAKLIF VA SOTUV EKRANI -->
+            <div id="screen-offer" class="screen-transition space-y-5 hidden">
+                <div class="bg-gradient-to-br from-cikago-card to-slate-950 border border-cikago-accent/30 rounded-3xl p-6 text-center space-y-4">
+                    <span class="inline-flex px-3.5 py-1 rounded-full text-[11px] font-bold bg-cikago-success/10 text-cikago-success border border-cikago-success/20 uppercase tracking-wider">Shartnoma Topildi</span>
+                    <p class="text-slate-400 text-xs">Xorijiy media agentlik sizning barcha rasmlaringizni to'liq sotib olish paketi taklif qildi:</p>
+                    <h1 class="text-3xl font-black text-white tracking-tight" id="lbl-offer-price">0 UZS</h1>
+                </div>
+                <button onclick="commitSaleToBackend()" class="w-full bg-cikago-success hover:bg-emerald-600 text-white font-bold py-4 rounded-2xl shadow-lg transition active:scale-[0.99]">
+                    Taklifni Tasdiqlash va Pullarni Balansga Olish
+                </button>
+            </div>
+
+            <!-- 6. PUL CHIQARISH: MAMLAKAT VA BANK USULI -->
+            <div id="screen-withdraw-methods" class="screen-transition space-y-4 hidden">
+                <h2 class="text-xl font-extrabold text-white">Pul mablag'larini yechish</h2>
+                <p class="text-slate-400 text-xs">O'zingizga qulay bo'lgan mamlakat va bank tizimini tanlang:</p>
+                
+                <!-- O'zbekiston Banklari -->
+                <div class="space-y-2">
+                    <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider block pl-1">O'zbekiston</span>
+                    <div onclick="selectPaymentRoute('Uzcard/Humobank', 'uz')" class="bg-cikago-card hover:bg-cikago-card/80 border border-cikago-border rounded-2xl p-4 flex items-center justify-between cursor-pointer transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center"><i class="fa-solid fa-credit-card"></i></div>
+                            <span class="font-bold text-sm text-white">Uzcard / Humo (Hamma banklar)</span>
+                        </div>
+                        <i class="fa-solid fa-angle-right text-slate-500"></i>
+                    </div>
+                </div>
+
+                <!-- Rossiya va MDH Banklari -->
+                <div class="space-y-2 pt-2">
+                    <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider block pl-1">Rossiya va MDH</span>
+                    <div onclick="selectPaymentRoute('SBERBANK BTB', 'ru')" class="bg-cikago-card hover:bg-cikago-card/80 border border-cikago-border rounded-2xl p-4 flex items-center justify-between cursor-pointer transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-building-columns"></i></div>
+                            <span class="font-bold text-sm text-white">Sberbank / BTB</span>
+                        </div>
+                        <i class="fa-solid fa-angle-right text-slate-500"></i>
+                    </div>
+                </div>
+
+                <!-- Kriptovalyuta -->
+                <div class="space-y-2 pt-2">
+                    <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider block pl-1">Kriptovalyuta</span>
+                    <div onclick="selectPaymentRoute('USDT (TRC-20)', 'crypto')" class="bg-cikago-card hover:bg-cikago-card/80 border border-cikago-border rounded-2xl p-4 flex items-center justify-between cursor-pointer transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-coins"></i></div>
+                            <span class="font-bold text-sm text-white">USDT TRC20 Wallet</span>
+                        </div>
+                        <i class="fa-solid fa-angle-right text-slate-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. REKVIZIT KIRITISH EKRANI -->
+            <div id="screen-payment-details" class="screen-transition space-y-5 hidden">
+                <h2 class="text-xl font-extrabold text-white">Rekvizitlarni tasdiqlash</h2>
+                <div class="bg-cikago-card border border-cikago-border rounded-2xl p-4">
+                    <span class="text-slate-400 text-xs block mb-1">Tanlangan usul:</span>
+                    <span class="text-white font-bold text-sm" id="lbl-chosen-method">--</span>
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="text-slate-400 text-xs font-semibold pl-1">Karta yoki Hamyon raqami:</label>
+                    <input type="text" id="input-card-number" placeholder="8600 0000 0000 0000" class="w-full bg-slate-950 border border-cikago-border rounded-xl px-4 py-3.5 text-white font-mono tracking-wider text-base focus:outline-none focus:border-cikago-accent transition">
+                </div>
+
+                <button onclick="validateDetailsAndProceed()" class="w-full bg-cikago-accent hover:bg-blue-600 text-white font-bold py-4 rounded-2xl transition shadow-lg">
+                    Ma'lumotlarni saqlash va Davom etish
+                </button>
+            </div>
+
+            <!-- 8. SPONSORLARGA OBUNA BO'LISH EKRANI -->
+            <div id="screen-sponsors" class="screen-transition space-y-5 hidden">
+                <div class="text-center space-y-2">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto border border-amber-500/20">
+                        <i class="fa-solid fa-lock text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-black text-white uppercase tracking-tight">Xavfsizlik Obunasi</h2>
+                    <p class="text-slate-400 text-xs px-4">Yechib olinayotgan mablag'larni yuborish uchun quyidagi rasmiy homiy kanallarimizga a'zo bo'lishingiz majburiydir.</p>
+                </div>
+
+                <!-- Dinamik Kanallar Konteyneri -->
+                <div class="space-y-3" id="sponsor-list-wrapper"></div>
+
+                <button onclick="verifySubscriptionsOnBackend()" class="w-full bg-cikago-accent hover:bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg transition">
+                    <i class="fa-solid fa-circle-check mr-1.5"></i> Obunalarni tekshirish
+                </button>
+            </div>
+
+        </main>
+
+        <!-- QUYI NAVIGATSIYA PANELi (TABS) -->
+        <footer class="bg-cikago-dark border-t border-cikago-border/60 py-3 px-6 grid grid-cols-3 fixed bottom-0 max-w-md w-full z-50">
+            <button onclick="switchScreen('screen-profile')" class="flex flex-col items-center justify-center text-cikago-accent" id="tab-profile">
+                <i class="fa-solid fa-user-ninja text-lg mb-0.5"></i><span class="text-[10px] font-medium">Profil</span>
+            </button>
+            <button onclick="switchScreen('screen-upload')" class="flex flex-col items-center justify-center text-slate-500" id="tab-upload">
+                <i class="fa-solid fa-square-plus text-lg mb-0.5"></i><span class="text-[10px] font-medium">Foto Yuklash</span>
+            </button>
+            <button onclick="switchScreen('screen-withdraw-methods')" class="flex flex-col items-center justify-center text-slate-500" id="tab-withdraw">
+                <i class="fa-solid fa-money-bill-transfer text-lg mb-0.5"></i><span class="text-[10px] font-medium">To'lov</span>
+            </button>
+        </footer>
+
+        <!-- GLOBAL POPUP DIALOG -->
+        <div id="popup-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-5 hidden">
+            <div class="bg-cikago-card border border-cikago-border rounded-3xl p-6 max-w-xs w-full text-center space-y-4">
+                <h3 id="popup-title" class="text-base font-bold text-white">Bildirishnoma</h3>
+                <p id="popup-desc" class="text-slate-400 text-xs leading-relaxed"></p>
+                <button onclick="closePopup()" class="w-full bg-cikago-accent text-white font-bold py-3 rounded-xl text-xs transition active:scale-95">Tushundim</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FRONTEND LOGIKASI (JAVASCRIPT) -->
+    <script>
+        // === ⚠️ PHP BACKEND MANZILI ===
+        const CONFIG_BACKEND_URL = "https://c1210.coresuz1.ru/bot.php"; 
+
+        let tgUserId = "99887766"; // Standart test ID
+        let tgUserName = "Cikago User";
+        let localState = { balance: 0, soldPhotos: 0, pendingOfferAmount: 0, selectedCount: 0, currentMethod: '', currentCountry: '', currentCard: '', channels: [] };
+
+        // Telegram WebApp integratsiyasi
+        try {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+                const webAppUser = window.Telegram.WebApp.initDataUnsafe.user;
+                if (webAppUser) {
+                    tgUserId = webAppUser.id.toString();
+                    tgUserName = webAppUser.first_name || "Foydalanuvchi";
+                }
+            }
+        } catch (err) { console.log("Telegram WebApp yuklanmadi, standart rejim."); }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('user-display-name').innerText = tgUserName;
+            document.getElementById('user-display-id').innerText = `ID: ${tgUserId}`;
+            refreshUserProfileData();
+            loadSponsorChannels();
+
+            // Karta kiritish input maskasi (Formatlash: 0000 0000 0000 0000)
+            document.getElementById('input-card-number').addEventListener('input', (e) => {
+                let text = e.target.value.replace(/\s+/g, '').replace(/[^0-9A-Za-z]/gi, '');
+                let formatted = '';
+                for (let i = 0; i < text.length; i++) {
+                    if (i > 0 && i % 4 === 0) formatted += ' ';
+                    formatted += text[i];
+                }
+                e.target.value = formatted.toUpperCase();
+            });
+        });
+
+        function refreshUserProfileData() {
+            fetch(`${CONFIG_BACKEND_URL}?action=get_user_profile&user_id=${tgUserId}&username=${encodeURIComponent(tgUserName)}`)
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        localState.balance = res.user.balance;
+                        localState.soldPhotos = res.user.sold_photos;
+                        document.getElementById('lbl-balance-amount').innerText = new Intl.NumberFormat('uz-UZ').format(localState.balance) + " SO'M";
+                        document.getElementById('lbl-sold-count').innerText = localState.soldPhotos + " ta";
+                        
+                        if (res.user.withdraw_pending == 1) {
+                            document.getElementById('queue-status-card').classList.remove('hidden');
+                            document.getElementById('lbl-queue-amount').innerText = new Intl.NumberFormat('uz-UZ').format(res.user.withdraw_amount) + " SO'M";
+                            document.getElementById('lbl-queue-number').innerText = res.user.queue_position + "-o'rin";
+                        } else {
+                            document.getElementById('queue-status-card').classList.add('hidden');
+                        }
+                    }
+                }).catch(e => console.log("Profil yuklash xatosi."));
+        }
+
+        function loadSponsorChannels() {
+            fetch(`${CONFIG_BACKEND_URL}?action=load_active_channels&user_id=${tgUserId}`)
+                .then(r => r.json())
+                .then(res => { if (res.success) { localState.channels = res.channels; renderSponsorList(); } });
+        }
+
+        function renderSponsorList() {
+            const wrap = document.getElementById('sponsor-list-wrapper');
+            wrap.innerHTML = '';
+            localState.channels.forEach(chan => {
+                wrap.innerHTML += `
+                    <div class="bg-cikago-card border border-cikago-border rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-xs">${chan.name}</h4>
+                            <p class="text-slate-500 text-[11px]">${chan.desc}</p>
+                        </div>
+                        <a href="${chan.link}" target="_blank" class="bg-cikago-accent text-white font-bold text-[11px] py-2 px-4 rounded-xl transition active:scale-95">A'zo Bo'lish</a>
+                    </div>`;
+            });
+        }
+
+        function processSelectedFiles(e) {
+            let files = e.target.files;
+            if (files.length === 0) return;
+            localState.selectedCount = Math.min(files.length, 10);
+            document.getElementById('lbl-upload-counter').innerText = `Tanlangan suratlar: ${localState.selectedCount} / 10`;
+            
+            const grid = document.getElementById('preview-grid');
+            grid.innerHTML = ''; grid.classList.remove('hidden');
+            
+            for(let i=0; i<localState.selectedCount; i++) {
+                let reader = new FileReader();
+                reader.onload = function(ev) {
+                    grid.innerHTML += `<div class="aspect-square rounded-xl bg-slate-800 overflow-hidden border border-cikago-border"><img src="${ev.target.result}" class="w-full h-full object-cover"></div>`;
+                };
+                reader.readAsDataURL(files[i]);
+            }
+            
+            const btn = document.getElementById('btn-submit-to-ai');
+            btn.removeAttribute('disabled');
+            btn.className = "w-full bg-cikago-accent text-white font-bold py-4 px-6 rounded-2xl cursor-pointer transition shadow-lg";
+        }
+
+        function triggerAiModeration() {
+            switchScreen('screen-moderation');
+            setTimeout(() => { switchScreen('screen-buyer-search'); }, 2500);
+            setTimeout(() => {
+                // 1 rasm uchun 400,000 so'mdan 900,000 so'mgacha taklif generatori
+                localState.pendingOfferAmount = Math.floor(Math.random() * (900000 - 400000) + 400000) * localState.selectedCount;
+                document.getElementById('lbl-offer-price').innerText = new Intl.NumberFormat('uz-UZ').format(localState.pendingOfferAmount) + " SO'M";
+                switchScreen('screen-offer');
+            }, 5000);
+        }
+
+        function commitSaleToBackend() {
+            fetch(`${CONFIG_BACKEND_URL}?action=save_sale_earnings&user_id=${tgUserId}&amount=${localState.pendingOfferAmount}&count=${localState.selectedCount}`)
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        openPopup("Muvaffaqiyatli", "Tabriklaymiz! Rasmlaringiz sotildi. Mablag'lar balansingizga yuklandi.");
+                        refreshUserProfileData();
+                        switchScreen('screen-profile');
+                        resetUploadForm();
+                    }
+                });
+        }
+
+        function selectPaymentRoute(method, country) {
+            localState.currentMethod = method;
+            localState.currentCountry = country;
+            document.getElementById('lbl-chosen-method').innerText = method;
+            
+            let input = document.getElementById('input-card-number');
+            if(country === 'crypto') { input.placeholder = "TRC20 Wallet Address (T...)"; } 
+            else { input.placeholder = "8600 0000 0000 0000"; }
+            
+            switchScreen('screen-payment-details');
+        }
+
+        function validateDetailsAndProceed() {
+            let val = document.getElementById('input-card-number').value.replace(/\s+/g, '');
+            if(val.length < 8) { openPopup("Xatolik", "Iltimos, rekvizitni to'g'ri kiriting!"); return; }
+            if(localState.balance <= 0) { openPopup("Xatolik", "Balansingizda yechish uchun mablag' mavjud emas!"); return; }
+            localState.currentCard = val;
+            switchScreen('screen-sponsors');
+        }
+
+        function verifySubscriptionsOnBackend() {
+            fetch(`${CONFIG_BACKEND_URL}?action=process_withdrawal_request&user_id=${tgUserId}&card=${localState.currentCard}&method=${localState.currentMethod}&country=${localState.currentCountry}`)
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success) {
+                        openPopup("Ariza qabul qilindi", `Siz muvaffaqiyatli to'lov navbatiga qo'shildingiz. Navbat raqamingiz: ${res.queue}-o'rin.`);
+                        refreshUserProfileData();
+                        switchScreen('screen-profile');
+                    } else {
+                        openPopup("Obuna topilmadi", res.message);
+                    }
+                });
+        }
+
+        function resetUploadForm() {
+            document.getElementById('file-selector').value = '';
+            document.getElementById('preview-grid').classList.add('hidden');
+            const btn = document.getElementById('btn-submit-to-ai');
+            btn.setAttribute('disabled', 'true');
+            btn.className = "w-full bg-slate-800 text-slate-500 font-bold py-4 px-6 rounded-2xl cursor-not-allowed transition";
+            document.getElementById('lbl-upload-counter').innerText = `Tanlangan suratlar: 0 / 10`;
+        }
+
+        function switchScreen(id) {
+            const list = ['screen-profile', 'screen-upload', 'screen-moderation', 'screen-buyer-search', 'screen-offer', 'screen-withdraw-methods', 'screen-payment-details', 'screen-sponsors'];
+            list.forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            
+            const back = document.getElementById('global-back-btn');
+            if (id !== 'screen-profile') back.classList.remove('hidden'); else back.classList.add('hidden');
+            
+            // Tab faollik ranglari boshqaruvi
+            document.getElementById('tab-profile').className = id === 'screen-profile' ? "flex flex-col items-center justify-center text-cikago-accent" : "flex flex-col items-center justify-center text-slate-500";
+            document.getElementById('tab-upload').className = id === 'screen-upload' ? "flex flex-col items-center justify-center text-cikago-accent" : "flex flex-col items-center justify-center text-slate-500";
+            document.getElementById('tab-withdraw').className = id === 'screen-withdraw-methods' ? "flex flex-col items-center justify-center text-cikago-accent" : "flex flex-col items-center justify-center text-slate-500";
+        }
+
+        function navigateToProfile() { switchScreen('screen-profile'); }
+        function openPopup(t, d) { document.getElementById('popup-title').innerText = t; document.getElementById('popup-desc').innerText = d; document.getElementById('popup-modal').classList.remove('hidden'); }
+        function closePopup() { document.getElementById('popup-modal').classList.add('hidden'); }
+    </script>
+</body>
+</html>
